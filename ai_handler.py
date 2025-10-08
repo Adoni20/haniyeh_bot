@@ -1,14 +1,16 @@
-import requests
+import openai
 import os
 
+openai.api_key = os.environ.get('OPENAI_API_KEY')
+
 def talk_to_hanieh_ai(message):
-    # اینجا فرض می‌کنیم در آینده endpoint اختصاصی تو ساخته میشه
-    # فعلاً از یک مدل رایگان برای شبیه‌سازی استفاده می‌کنیم
     try:
-        url = "https://api.monkedev.com/fun/chat"
-        params = {"msg": message, "uid": "haniyeh_bot"}
-        response = requests.get(url, params=params)
-        data = response.json()
-        return data.get("response", "نمی‌دونم چی بگم عزیزم 😅")
+        response = openai.ChatCompletion.create(
+            model="gpt-3.5-turbo",
+            messages=[{"role": "user", "content": message}]
+        )
+        return response["choices"][0]["message"]["content"]
     except Exception as e:
+        print("ERROR:", e)  # برای لاگ در Railway
         return "یه مشکلی پیش اومده عشقم 💕"
+

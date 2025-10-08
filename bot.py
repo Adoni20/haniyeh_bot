@@ -3,7 +3,9 @@ import telebot
 from flask import Flask, request
 
 # خواندن توکن از متغیر محیطی
-TOKEN = os.environ.get("BOT_TOKEN")  # اسم متغیر محیطی که توی Railway تنظیم کردی
+TOKEN = os.environ.get("BOT_TOKEN")
+if not TOKEN:
+    raise ValueError("BOT_TOKEN not found in environment variables")
 bot = telebot.TeleBot(TOKEN)
 
 # تنظیم Flask برای Webhook
@@ -20,6 +22,11 @@ def webhook():
     else:
         return 'Error', 403
 
+# مسیر تست برای چک کردن سرور
+@app.route('/')
+def home():
+    return "Haniyeh's Bot is running!"
+
 # دستورات ربات (مثال)
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
@@ -32,6 +39,11 @@ def echo_all(message):
 # تنظیم Webhook
 bot.remove_webhook()  # حذف Webhook قبلی
 bot.set_webhook(url='https://haniyehbot-production.up.railway.app/webhook')
+
+# راه‌اندازی سرور
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
 
 # راه‌اندازی سرور
 if __name__ == "__main__":

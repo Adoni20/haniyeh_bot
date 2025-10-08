@@ -3,9 +3,9 @@ import telebot
 from flask import Flask, request
 
 # خواندن توکن از متغیر محیطی
-TOKEN = os.environ.get("BOT_TOKEN")
+TOKEN = os.environ.get("TELEGRAM_TOKEN")
 if not TOKEN:
-    raise ValueError("BOT_TOKEN not found in environment variables")
+    raise ValueError("TELEGRAM_TOKEN not found in environment variables")
 bot = telebot.TeleBot(TOKEN)
 
 # تنظیم Flask برای Webhook

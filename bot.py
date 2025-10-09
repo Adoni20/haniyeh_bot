@@ -33,6 +33,7 @@ def chat_ai(message):
 
 bot.remove_webhook()
 bot.set_webhook(url='https://haniyehbot-production.up.railway.app/webhook')
+print("Loaded OpenAI key:", os.getenv("OPENAI_API_KEY"))
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

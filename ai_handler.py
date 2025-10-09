@@ -1,16 +1,19 @@
-import openai
 import os
+from openai import OpenAI
 
-openai.api_key = os.environ.get('OPENAI_API_KEY')
+client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
 def talk_to_hanieh_ai(message):
     try:
-        response = openai.ChatCompletion.create(
+        response = client.chat.completions.create(
             model="gpt-3.5-turbo",
-            messages=[{"role": "user", "content": message}]
+            messages=[
+                {"role": "system", "content": "تو دستیار اختصاصی هانیه هستی. با لحن دوستانه و شیرین جواب بده."},
+                {"role": "user", "content": message}
+            ]
         )
-        return response["choices"][0]["message"]["content"]
+        return response.choices[0].message.content.strip()
     except Exception as e:
-        print("ERROR:", e)  # برای لاگ در Railway
+        print("ERROR:", e)
         return "یه مشکلی پیش اومده عشقم 💕"
 

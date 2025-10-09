@@ -1,26 +1,52 @@
 import os
-from openai import OpenAI
+import telebot
+from flask import Flask, request
+from ai_handler import talk_to_hanieh_ai
 
-def talk_to_hanieh_ai(msg):
-    print("📤 Sending to GPT:", msg)
-    api_key = os.environ.get("OPENAI_API_KEY")
-    print("🔑 API Key:", api_key)
+# گرفتن توکن از متغیر محیطی
+TOKEN = os.getenv("TELEGRAM_TOKEN")  # یا TELEGRAM_BOT_TOKEN، بسته به متغیری که ست کردی
 
-    if not api_key:
-        return "API Key پیدا نشد عزیز دلم 🥺"
+bot = telebot.TeleBot(TOKEN)
+app = Flask(__name__)
 
-    try:
-        client = OpenAI(api_key=api_key)
-        response = client.chat.completions.create(
-            model="gpt-3.5-turbo",
-            messages=[
-                {"role": "system", "content": "تو هانیه‌بات هستی، با محبت و شیرین حرف بزن."},
-                {"role": "user", "content": msg}
-            ]
-        )
-        reply = response.choices[0].message.content.strip()
-        print("✅ GPT Answer:", reply)
-        return reply
-    except Exception as e:
-        print("❌ GPT Error:", e)
-        return "مشکلی پیش اومده عشقم، نمی‌تونم جواب بدم 😓"
+# روت تست زنده بودن
+@app.route('/')
+def home():
+    return "💖 Haniyeh Bot is running perfectly!"
+
+# روت برای وب‌هوک تلگرام
+@app.route('/webhook', methods=['POST'])
+def webhook():
+    if request.headers.get('content-type') == 'application/json':
+        json_string = request.get_data().decode('utf-8')
+        update = telebot.types.Update.de_json(json_string)
+        bot.process_new_updates([update])
+        return 'OK', 200
+    else:
+        return 'Invalid request', 403
+
+# هندلر دستور /start
+@bot.message_handler(commands=['start'])
+def welcome(message):
+    bot.reply_to(message, "سلام عشقم 💕 من هانیه‌باتم! هر چی خواستی، بگو باهاتم 😘")
+
+# دستور تست زنده بودن
+@bot.message_handler(commands=['ping'])
+def ping(message):
+    bot.reply_to(message, "✅ زنده‌ام عشقم!")
+
+# هندلر همه پیام‌ها
+@bot.message_handler(func=lambda msg: True)
+def chat_with_ai(message):
+    print("📥 پیام از کاربر:", message.text)
+    reply = talk_to_hanieh_ai(message.text)
+    bot.reply_to(message, reply)
+
+# ست webhook برای تلگرام (متناسب با Railway)
+bot.remove_webhook()
+bot.set_webhook(url='https://haniyehbot-production.up.railway.app/webhook')  # آدرس دامنه Railway تو
+
+# اجرای Flask روی پورت 8080
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8080))
+    app.run(host='0.0.0.0', port=port)

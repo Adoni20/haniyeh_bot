@@ -1,13 +1,30 @@
 import os
 import requests
+from personal_memory import load_memory
 
-def talk_to_ai(user_message):
+def talk_to_ai(user_message, user_id):
     api_key = os.getenv("OPENROUTER_API_KEY")
     if not api_key:
-        print("❌ کلید API موجود نیست!")
-        return "🔑 کلید OpenRouter پیدا نشد عزیزم 😥"
+        return "🔐 کلید OpenRouter پیدا نشده 😥"
 
-    print("📤 ارسال پیام به OpenRouter...")
+    chat_history = load_memory(user_id)
+    history_msgs = []
+    for pair in chat_history:
+        history_msgs.append({"role": "user", "content": pair["user"]})
+        history_msgs.append({"role": "assistant", "content": pair["bot"]})
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "تو دستیار هوشمند و صمیمی هانیه هستی 🤖💖 "
+                "همیشه با زبان فارسی و خیلی مهربون جواب بده 😍✨ "
+                "رفتارت دوستانه و دخترونه‌ست، حرفای قبلی رو یادت بمونه."
+            )
+        }
+    ] + history_msgs + [
+        {"role": "user", "content": user_message}
+    ]
 
     try:
         response = requests.post(
@@ -18,35 +35,19 @@ def talk_to_ai(user_message):
             },
             json={
                 "model": "anthropic/claude-3-sonnet",
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": (
-                            "تو یک دستیار هوشمند و بامحبت به‌نام «دستیار هانیه» هستی 💖 "
-                            "با زبان فارسی، لحن دوستانه، شوخ و دخترونه صحبت کن 😍 "
-                            "مثل یه دوست همیشه همراه و مهربون باش! ✨"
-                        )
-                    },
-                    {
-                        "role": "user",
-                        "content": user_message
-                    }
-                ]
+                "messages": messages
             }
         )
 
-        print("📥 وضعیت پاسخ:", response.status_code)
-
         if response.status_code != 200:
-            return "❌ مشکلی در پاسخ از مدل پیش اومد 💔 لطفاً بعداً امتحان کن."
+            print("❌ خطای API:", response.status_code)
+            return "یه مشکلی پیش اومده با مدل هوش مصنوعی 💔"
 
         data = response.json()
         reply = data["choices"][0]["message"]["content"].strip()
-
         print("✅ پاسخ مدل:", reply)
-
         return reply
 
     except Exception as e:
-        print("❌ خطای اتصال به API:", e)
-        return "یه مشکلی پیش اومده عزیز دلم 😭"
+        print("❌ خطا در تماس با OpenRouter:", e)
+        return "خطایی پیش اومد عزیزم 😭"

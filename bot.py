@@ -36,5 +36,5 @@ bot.set_webhook(url='https://haniyehbot-production.up.railway.app/webhook')
 print("Loaded OpenAI key:", os.getenv("OPENAI_API_KEY"))
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
+    port = int(os.environ.get("PORT", 8080))
     app.run(host="0.0.0.0", port=port)

@@ -1,14 +1,13 @@
 import os
 from openai import OpenAI
 
-client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-
 def talk_to_hanieh_ai(message):
     try:
+        client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
         response = client.chat.completions.create(
             model="gpt-3.5-turbo",
             messages=[
-                {"role": "system", "content": "تو دستیار اختصاصی هانیه هستی. با لحن دوستانه و شیرین جواب بده."},
+                {"role": "system", "content": "تو دستیار اختصاصی و صمیمی هانیه هستی. با لحن دوستانه جواب بده."},
                 {"role": "user", "content": message}
             ]
         )

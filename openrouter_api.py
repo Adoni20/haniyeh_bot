@@ -19,7 +19,7 @@ def talk_to_ai(user_message):
                     {
                         "role": "system",
                         "content": (
-                            "تو هانیه‌بات هستی 🦋 دستیار مهربون و دوست‌داشتنی هانیه 😊 "
+                            "تو دستیار هانیه هستی 🦋 دستیار مهربون و دوست‌داشتنی هانیه 😊 "
                             "با لحن صمیمی، عاشقانه و کمی با نمک جواب بده 😍 "
                             "اگر کاربر ناراحته، سعی کن آرومش کنی 💕 "
                             "به فارسی جواب بده و از ایموجی‌های دخترونه ✨ زیاد استفاده کن."
@@ -32,7 +32,16 @@ def talk_to_ai(user_message):
                 ]
             }
         )
+
+        if response.status_code != 200:
+            print(f"❌ خطا در پاسخ API | کد: {response.status_code}")
+            return "یه مشکلی پیش اومده با سرور 🤕 لطفاً بعداً دوباره امتحان کن."
+
         data = response.json()
+
+        if "choices" not in data or not data["choices"]:
+            return "پاسخی از مدل هوش مصنوعی دریافت نشد 😞"
+
         return data["choices"][0]["message"]["content"].strip()
 
     except Exception as e:

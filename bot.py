@@ -1,7 +1,7 @@
 import os
 import telebot
 from flask import Flask, request
-from ai_handler import talk_to_hanieh_ai
+from openrouter_api import talk_to_ai
 
 # گرفتن توکن از متغیر محیطی
 TOKEN = os.getenv("TELEGRAM_TOKEN")  # یا TELEGRAM_BOT_TOKEN، بسته به متغیری که ست کردی

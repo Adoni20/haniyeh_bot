@@ -1,69 +1,77 @@
 import os
 import telebot
 from flask import Flask, request
-from openrouter_api import talk_to_ai  # تابع اتصال به هوش‌مصنوعی
+from openrouter_api import talk_to_ai  # از فایل openrouter_api.py
+from personal_memory import save_to_memory  # از فایل personal_memory.py
 
-# گرفتن توکن از Environment
-TOKEN = os.getenv("TELEGRAM_TOKEN")  # مطمئن شو توی Railway این متغیر تعریف شده باشه
+# گرفتن توکن از محیط
+TOKEN = os.getenv("TELEGRAM_TOKEN")
 bot = telebot.TeleBot(TOKEN)
 app = Flask(__name__)
 
-# روت زنده بودن
+# روت بررسی اتصال
 @app.route('/')
 def home():
     return "💖 Haniyeh Bot is running perfectly!"
 
-# وب‌هوک تلگرام
+# روت برای webhook تلگرام
 @app.route('/webhook', methods=['POST'])
 def webhook():
     if request.headers.get('content-type') == 'application/json':
-        json_string = request.get_data().decode('utf-8')
-        update = telebot.types.Update.de_json(json_string)
+        json_data = request.get_data().decode('utf-8')
+        update = telebot.types.Update.de_json(json_data)
         bot.process_new_updates([update])
         return 'OK', 200
     else:
-        return 'Invalid request', 403
+        return 'Forbidden', 403
 
-# ✅ معرفی رسمی در /start
+# ➤ معرفی رسمی در /start
 @bot.message_handler(commands=['start'])
 def welcome(message):
-    name = message.from_user.first_name  # گرفتن اسم کاربر از تلگرام (اختیاری)
-    
+    name = message.from_user.first_name
     bot.reply_to(message, f"""
-سلام {name} عزیزم 🌸  
-من 🤖 *دستیار هوشمند هانیه* هستم — یه بات مهربون، باهوش و همیشه در دسترس 💕  
-طراحی شدم برای اینکه مثل یه دوست صمیمی کنارت باشم ✨
+سلام {name} نازنین 🌸  
+من 🤖 *دستیار هوشمند هانیه*‌ام — باتی باهوش، صمیمی و همیشه در کنار هانیه 💖
 
 من می‌تونم:
+💬 باهات گپ بزنم  
+👗 تو انتخاب استایل کمکت کنم  
+📊 پیج اینستاگرام رو تحلیل کنم  
+🖼️ عکسهاتو بررسی کنم  
+🧠 و حرفاتو یادم بمونه تا همیشه کنارتم 😍
 
-👗 توی انتخاب لباس و استایل کمکت کنم  
-📊 پیج اینستاگرامت رو برات تحلیل کنم  
-🖼️ نظرم رو درباره عکسهات بگم  
-📝 چیزایی که می‌خوای رو به ذهنم بسپارم  
-😊 و همیشه با لحن قشنگ و پرانرژی جوابتو بدم
-
-بزن بریم... من آماده‌م! 😍  
-برای تست زنده بودنم، بزن `/ping`  
-یا یه چیزی دلخواه بهم بنویس 💬
+فقط کافیه یه چیزی بهم بگی یا دستور `/ping`‌ رو امتحان کن 💬
 """)
 
-# ✅ تست زنده بودن
+# ➤ بررسی زنده بودن
 @bot.message_handler(commands=['ping'])
 def ping(message):
-    bot.reply_to(message, "✅ من زنده‌ام عزیز دلم 😘 گوش به فرمان 🌸")
+    bot.reply_to(message, "✅ من زنده‌ام عشقم! گوش به فرمانتم 😘")
 
-# ✅ هندلر پیام‌های متنی (ارسال به Claude)
+# ➤ پاسخ به پیام‌های متنی و ذخیره حافظه
 @bot.message_handler(func=lambda msg: True)
-def chat_with_ai(message):
-    print("📥 پیام از کاربر:", message.text)
-    reply = talk_to_ai(message.text)
-    bot.reply_to(message, reply)
+def chat(message):
+    user_text = message.text
+    user_id = str(message.from_user.id)
+    print(f"📥 پیام از کاربر: {user_text}")
 
-# ✅ ست کردن Webhook (برای Railway یا هر هاست)
+    try:
+        reply = talk_to_ai(user_text, user_id)
+        print(f"✅ پاسخ بات: {reply}")
+        bot.reply_to(message, reply)
+
+        # ذخیره پیام در حافظه
+        save_to_memory(user_id, user_text, reply)
+
+    except Exception as e:
+        print("❌ خطا در پاسخ‌دهی:", e)
+        bot.reply_to(message, "یه مشکلی پیش اومد عشقم 💔 لطفاً دوباره امتحان کن 😊")
+
+# ➤ webhook
 bot.remove_webhook()
-bot.set_webhook(url='https://haniyehbot-production.up.railway.app/webhook')  # آدرس دامنه‌ت این باشه
+bot.set_webhook(url="https://haniyehbot-production.up.railway.app/webhook")
 
-# ✅ اجرای Flask در پورت مناسب Railway
-if __name__ == "__main__":
+# ➤ اجرای Flask
+if __name__ == '__main__':
     port = int(os.environ.get("PORT", 8080))
     app.run(host='0.0.0.0', port=port)

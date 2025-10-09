@@ -15,4 +15,5 @@ def talk_to_hanieh_ai(message):
     except Exception as e:
         print("ERROR:", e)
         return "یه مشکلی پیش اومده عشقم 💕"
-
+if __name__ == "__main__":
+    print(talk_to_hanieh_ai("سلام عشقم! امروز حالت چطوره؟"))
